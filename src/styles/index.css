@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Overwritten at runtime from src/config/cafe.config.ts */
+    --c-primary: 139 74 42;
+    --c-on-primary: 255 255 255;
+    --c-accent: 198 140 56;
+    --c-on-accent: 26 22 19;
+    --c-bg: 253 248 241;
+    --c-card: 255 255 255;
+    --c-text: 31 27 22;
+    --c-muted: 120 109 96;
+    --c-line: 232 222 208;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Stop iOS rubber-band / pull-to-refresh inside the app shell */
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-ink font-body antialiased;
+    margin: 0;
+    overscroll-behavior-y: none;
+    min-height: 100svh;
+    /* Gentle paper texture so it doesn't read as a stock template */
+    background-image:
+      radial-gradient(at 12% 0%, rgb(var(--c-accent) / 0.1) 0px, transparent 55%),
+      radial-gradient(at 88% 8%, rgb(var(--c-primary) / 0.08) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: -0.015em;
+  }
+
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hide scrollbars on the horizontal chip rails */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .tap {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  .card-surface {
+    @apply bg-card border border-line rounded-xl2 shadow-soft;
+  }
+
+  .btn {
+    @apply tap inline-flex items-center justify-center gap-2 rounded-full px-5 font-semibold
+           transition-transform duration-150 active:scale-[0.97] no-select;
+  }
+
+  .btn-primary {
+    @apply btn;
+    color: rgb(var(--c-on-primary));
+    background: linear-gradient(135deg, rgb(var(--c-primary)), rgb(var(--c-primary) / 0.86));
+    box-shadow: 0 10px 24px -14px rgb(var(--c-primary) / 0.9);
+  }
+
+  .btn-accent {
+    @apply btn;
+    background: linear-gradient(135deg, rgb(var(--c-accent)), rgb(var(--c-accent) / 0.85));
+    color: rgb(var(--c-on-accent));
+    box-shadow: 0 10px 24px -14px rgb(var(--c-accent) / 0.9);
+  }
+
+  .btn-ghost {
+    @apply btn border border-line bg-card text-ink;
+  }
+
+  .label-chip {
+    @apply inline-flex items-center rounded-full px-2 py-[2px] text-[11px] font-semibold uppercase tracking-wide;
+  }
+
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+    --tw-ring-color: rgb(var(--c-primary));
+    --tw-ring-offset-color: rgb(var(--c-bg));
+  }
+}

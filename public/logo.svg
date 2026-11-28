@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Lakeview Roast mark">
+  <defs>
+    <linearGradient id="lr-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b4a2a"/>
+      <stop offset="1" stop-color="#5e2f18"/>
+    </linearGradient>
+    <linearGradient id="lr-sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2c56b"/>
+      <stop offset="1" stop-color="#c68c38"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="26" fill="url(#lr-bg)"/>
+  <circle cx="48" cy="38" r="15" fill="url(#lr-sun)"/>
+  <path d="M26 62h44c0 9.5-7.7 17-17.2 17H43.2C33.7 79 26 71.5 26 62z" fill="#fdf8f1" opacity="0.95"/>
+  <path d="M70 64h4.5a7.5 7.5 0 0 1 0 15H70" fill="none" stroke="#fdf8f1" stroke-width="4" stroke-linecap="round" opacity="0.95"/>
+  <path d="M18 86c6-3.4 10-3.4 16 0s10 3.4 16 0 10-3.4 16 0 10 3.4 16 0" fill="none" stroke="#f2c56b" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+</svg>
