@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import TabBar, { type TabId } from '@/components/TabBar'
 import MenuTab from '@/components/MenuTab'
 import GamesTab from '@/components/GamesTab'
+import Arrival from '@/components/Arrival'
 import { currentTableNumber } from '@/lib/table'
 import { track, withTable } from '@/lib/analytics'
 
@@ -17,6 +18,7 @@ export default function App() {
 
   return (
     <div className="min-h-[100svh] flex flex-col">
+      <Arrival table={table} />
       {/* Each tab owns its own sticky header, so the menu can keep the header
           and its filter bar in one box and slide the pair out of the way. */}
       <main

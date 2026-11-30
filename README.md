@@ -35,8 +35,30 @@ below), and even then it only sends an event name and a table number.
 Vite · React 18 · TypeScript · Tailwind CSS · `vite-plugin-pwa` (installable +
 offline) · `qrcode` for the table codes · Vitest for unit tests.
 
-Initial JS is about **56 KB gzipped**; each game is a separate lazy chunk of
-4–6 KB that only downloads when a guest opens it.
+Initial JS is about **59 KB gzipped**; each game is a separate lazy chunk of
+4–6 KB that only downloads when a guest opens it. Every piece of artwork in
+the app is inline SVG, so the whole visual identity costs no image bytes.
+
+### The look, and why
+
+The demo has to survive being held up next to whatever template the owner was
+shown last week, so it is built around one idea: **this cafe, on this lake, at
+this hour.**
+
+- **A jharokha runs through it.** The cusped Rajasthani arch — the shape of
+  every palace window in the city — frames the signature dishes, the game
+  cards and the section marks. One SVG mask (`.arch` in `index.css`) stretches
+  to any box, so the motif costs a few hundred bytes.
+- **The sky knows what time it is.** `src/lib/daypart.ts` splits the day into
+  dawn / day / dusk / night and repaints the hero behind the Udaipur skyline.
+  An owner opening the demo at 7pm gets the Pichola sunset. This is deliberately
+  kept off `--c-bg` and `--c-text`, so text contrast can never drift with the
+  clock.
+- **The menu is set like a printed menu**, not like a settings screen: one
+  ruled sheet, dish name, a run of leader dots, price on the right margin.
+- **An arrival moment.** The first two seconds after a scan show the lake, the
+  greeting and the table number, then dissolve. Once per session, tap to skip,
+  and it never mounts at all under `prefers-reduced-motion`.
 
 ### Choices worth knowing about
 
@@ -60,8 +82,12 @@ src/
   config/cafe.config.ts   ← edit me (branding, colours, links, Wi-Fi)
   config/menu.ts          ← edit me (categories and items)
   components/             app shell, menu, games hub, results screen
+  components/CafeHero     the lake hero, shared by both tabs
+  components/LakeHorizon  the Udaipur skyline, pure SVG
+  components/Arrival      the two-second welcome after a scan
   games/word/             Guess the Word  (words.ts, roundMachine.ts)
   games/quiz/             Udaipur City Quiz (questions.ts, scoring.ts)
+  lib/daypart.ts          time of day -> sky palette + greeting
   lib/                    theme, table parser, analytics, sound, hooks, i18n
 scripts/qr.mjs            table QR codes + printable table tents
 scripts/make-icons.mjs    regenerates the PWA PNG icons
@@ -112,8 +138,15 @@ export const cafe: CafeConfig = {
   badge: 'Bestseller',        // or "Chef's pick" | 'New' | leave out
   available: false,           // greys the row and shows "Sold out today"
   image: '/menu/cappuccino.svg',  // optional, square crops look best
+  signature: true,            // lifts it out of the list into an arch-framed card
 }
 ```
+
+**`signature` is the one to use well.** It pulls a dish out of the ruled list
+and gives it a large arch-framed card, so the eye lands somewhere on every
+section. One per category, two at the very most — three stars means no stars.
+The demo ships with Cappuccino, Hot Chocolate Brownie and Dal Baati Churma
+marked.
 
 Categories render in the order you list them, and the chips and scroll-spy pick
 that order up automatically. Give each category a lowercase `id` with no spaces.
@@ -195,13 +228,14 @@ you later tell an owner "guests at table 7 played 14 rounds last week".
 ## Tests and checks
 
 ```bash
-npm test          # Vitest, 56 tests
+npm test          # Vitest, 68 tests
 npm run build     # tsc -b + vite build
 ```
 
 Covered: the word-round timing and state machine (including a throttled tab
-catching up), quiz scoring and option shuffling, the theme resolver, and the
-table-number parser — round-tripped against the URLs the QR script actually
+catching up), quiz scoring and option shuffling, the theme resolver, the
+time-of-day sky (every hour maps to a daypart, every daypart to a distinct
+sky), and the table-number parser — round-tripped against the URLs the QR script actually
 writes.
 
 ---
@@ -212,8 +246,13 @@ Open the site on an actual phone, not just a desktop window.
 
 **Setup**
 
-- [ ] Scan a printed QR from `qr-output/` — it opens the menu and the header
-      reads the right table number.
+- [ ] Scan a printed QR from `qr-output/` — the welcome screen names the right
+      table, then dissolves into the menu on its own.
+- [ ] The greeting matches the clock: morning / afternoon / evening, and the
+      sky behind the skyline changes with it. Worth checking once after dark —
+      that is the version owners react to.
+- [ ] Scan the same code again in the same session — the welcome does not
+      replay, you go straight to the menu.
 - [ ] Open the plain URL with no `?t=` — the table chip is gone, nothing breaks.
 
 **Menu**
@@ -263,8 +302,8 @@ Open the site on an actual phone, not just a desktop window.
 
 - [ ] Sound toggle off → every game is still fully playable.
 - [ ] Phone in dark mode → text stays readable, nothing washes out.
-- [ ] Phone with "Reduce Motion" on → no confetti, no animation, everything
-      still usable.
+- [ ] Phone with "Reduce Motion" on → the welcome screen is skipped entirely,
+      no confetti, no animation, everything still usable.
 - [ ] Add to Home Screen, then switch the phone to aeroplane mode and reopen —
       the menu and both games still load (PWA offline).
 - [ ] Try it on both Chrome (Android) and Safari (iOS).
@@ -272,6 +311,12 @@ Open the site on an actual phone, not just a desktop window.
 ---
 
 ## Known limits
+
+- **The welcome screen shows once per session.** That is deliberate: a guest
+  re-opening the tab mid-meal should land on the food. To demo it again, close
+  the tab and scan afresh, or open a private window.
+- **The sky follows the phone's clock**, not sunrise tables for Udaipur. A
+  phone set to the wrong timezone will show the wrong sky; nothing else breaks.
 
 - **Orientation lock** is refused by iOS Safari and by Android outside
   fullscreen, so the word game shows a "rotate your phone sideways" hint instead

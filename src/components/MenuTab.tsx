@@ -1,9 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cafe } from '@/config/cafe.config'
 import { menu, type MenuItem } from '@/config/menu'
-import Header from '@/components/Header'
+import CafeHero from '@/components/CafeHero'
 import { useLang } from '@/lib/i18n'
-import { useHideOnScroll } from '@/lib/hooks'
 
 type DietFilter = 'all' | 'veg' | 'nonveg'
 
@@ -35,29 +34,60 @@ function Badge({ label }: { label: string }) {
   return <span className={`label-chip ${tone}`}>{label}</span>
 }
 
+/** A miniature jharokha, the ornament beside every section name. */
+function ArchMark() {
+  return (
+    <svg viewBox="0 0 22 26" className="h-[18px] w-[15px] shrink-0 text-primary" aria-hidden="true">
+      {/* Scallops turn to mush below about 24px, so the small mark is a
+          plain ogee arch; the cusped version lives in the hero and the
+          signature cards where there is room for it. */}
+      <path
+        d="M2.4 25V12.5C2.4 6.7 6.2 2 11 2s8.6 4.7 8.6 10.5V25"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <circle cx="11" cy="15" r="1.7" fill="currentColor" opacity="0.5" />
+    </svg>
+  )
+}
+
+/**
+ * One dish, set like a printed menu: the name, a run of leader dots, then
+ * the price on the right margin. The dots are the whole trick — they are
+ * what stop a list of food reading like a list of settings.
+ */
 function Row({ item }: { item: MenuItem }) {
   const { t } = useLang()
   const soldOut = item.available === false
   return (
     <li
-      className={`flex gap-3 px-4 py-3.5 border-b border-line/70 last:border-0 ${
+      className={`flex gap-3 px-4 py-3.5 border-b border-line/60 last:border-0 ${
         soldOut ? 'opacity-55' : ''
       }`}
     >
       <VegDot veg={item.veg} />
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="leader">
           <h3 className="font-display text-[16.5px] font-semibold leading-tight">{item.name}</h3>
-          {item.badge && !soldOut && <Badge label={item.badge} />}
-          {soldOut && (
-            <span className="label-chip bg-nonveg/12 text-nonveg">{t('sold_out')}</span>
-          )}
+          <span className="leader-fill" aria-hidden="true" />
+          <span className="shrink-0 font-display text-[16px] font-semibold tabular-nums">
+            {price(item.price)}
+          </span>
         </div>
+
+        {(item.badge || soldOut) && (
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {item.badge && !soldOut && <Badge label={item.badge} />}
+            {soldOut && <span className="label-chip bg-nonveg/12 text-nonveg">{t('sold_out')}</span>}
+          </div>
+        )}
+
         {item.description && (
           <p className="mt-1 text-[13px] leading-snug text-muted">{item.description}</p>
         )}
-        <p className="mt-1.5 text-[15px] font-semibold tabular-nums">{price(item.price)}</p>
       </div>
 
       {item.image && (
@@ -65,12 +95,49 @@ function Row({ item }: { item: MenuItem }) {
           src={item.image}
           alt=""
           loading="lazy"
-          width={64}
-          height={64}
-          className="h-16 w-16 shrink-0 rounded-xl object-cover border border-line"
+          width={56}
+          height={56}
+          className="h-14 w-14 shrink-0 self-start rounded-xl border border-line object-cover"
         />
       )}
     </li>
+  )
+}
+
+/**
+ * A dish the cafe wants you to look at. Lifted out of the ruled sheet and
+ * given the jharokha arch — the same cusped arch as the palace windows in
+ * the hero, which is what ties the whole thing together.
+ */
+function SignatureCard({ item }: { item: MenuItem }) {
+  const { t } = useLang()
+  return (
+    <article className="mx-4 mb-3 overflow-hidden rounded-[1.25rem] border border-line bg-card shadow-soft">
+      <div className="flex gap-3.5 p-3">
+        <div className="arch relative h-[108px] w-[80px] shrink-0 bg-gradient-to-b from-accent/40 to-primary/30">
+          {item.image && (
+            <img
+              src={item.image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
+          <div className="flex items-center gap-2">
+            <VegDot veg={item.veg} />
+            <span className="label-chip bg-accent/25 text-ink">{t('signature')}</span>
+          </div>
+          <h3 className="mt-1.5 font-display text-[19px] font-bold leading-tight">{item.name}</h3>
+          {item.description && (
+            <p className="mt-1 text-[12.5px] leading-snug text-muted">{item.description}</p>
+          )}
+          <p className="mt-2 font-display text-[17px] font-bold tabular-nums">{price(item.price)}</p>
+        </div>
+      </div>
+    </article>
   )
 }
 
@@ -123,20 +190,6 @@ export default function MenuTab({ table }: { table: number | null }) {
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
   const chipRailRef = useRef<HTMLDivElement | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
-  const brandRef = useRef<HTMLDivElement | null>(null)
-  const [brandH, setBrandH] = useState(0)
-  const headerHidden = useHideOnScroll()
-
-  // Measure the branding row so we know exactly how far to slide it up.
-  useLayoutEffect(() => {
-    const el = brandRef.current
-    if (!el) return
-    const measure = () => setBrandH(el.offsetHeight)
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
   const suppressSpy = useRef(0)
 
   const filtered = useMemo(() => {
@@ -203,19 +256,16 @@ export default function MenuTab({ table }: { table: number | null }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-screen-sm animate-fade-up">
-      {/* Branding + search + chips live in ONE sticky box, so sliding the
-          branding away leaves the filters pinned to the top of the screen. */}
+    <div className="mx-auto w-full max-w-screen-sm">
+      <CafeHero table={table} />
+
+      {/* The hero carries the branding, so this bar only has to hold the
+          two things a guest actually reaches for while reading. */}
       <div
         ref={barRef}
-        className="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-md transition-transform duration-200 ease-out"
-        style={{ transform: headerHidden ? `translateY(-${brandH}px)` : 'none' }}
+        className="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-md"
       >
-        <div ref={brandRef}>
-          <Header table={table} />
-        </div>
-
-        <div className="px-4 pb-3">
+        <div className="px-4 pb-3 pt-3">
           <div className="relative">
             <svg
               viewBox="0 0 24 24"
@@ -308,8 +358,6 @@ export default function MenuTab({ table }: { table: number | null }) {
         </div>
       </div>
 
-      <WifiCard />
-
       {/* Sections */}
       {filtered.length === 0 ? (
         <div className="px-6 py-16 text-center">
@@ -326,33 +374,49 @@ export default function MenuTab({ table }: { table: number | null }) {
           </button>
         </div>
       ) : (
-        filtered.map((cat) => (
-          <section
-            key={cat.id}
-            id={`cat-${cat.id}`}
-            ref={(el) => {
-              sectionRefs.current[cat.id] = el
-            }}
-            className="mt-5 first:mt-4"
-            aria-labelledby={`h-${cat.id}`}
-          >
-            <h2
-              id={`h-${cat.id}`}
-              className="px-4 pb-2 font-display text-[19px] font-semibold tracking-tight"
+        filtered.map((cat) => {
+          // Signature dishes break out of the ruled sheet and get the arch.
+          const stars = cat.items.filter((i) => i.signature && i.available !== false)
+          const rest = cat.items.filter((i) => !stars.includes(i))
+          return (
+            <section
+              key={cat.id}
+              id={`cat-${cat.id}`}
+              ref={(el) => {
+                sectionRefs.current[cat.id] = el
+              }}
+              className="mt-7 first:mt-5"
+              aria-labelledby={`h-${cat.id}`}
             >
-              {cat.name}
-              <span className="ml-2 align-middle text-[12px] font-body font-normal text-muted">
-                {cat.items.length}
-              </span>
-            </h2>
-            <ul className="card-surface mx-4 overflow-hidden">
-              {cat.items.map((item) => (
-                <Row key={`${cat.id}-${item.name}`} item={item} />
+              <div className="px-5 pb-3">
+                <h2 id={`h-${cat.id}`} className="rule-diamond">
+                  <span className="flex shrink-0 items-center gap-2 font-display text-[17px] font-semibold tracking-tight">
+                    <ArchMark />
+                    {cat.name}
+                    <span className="font-body text-[11.5px] font-normal text-muted">
+                      {cat.items.length}
+                    </span>
+                  </span>
+                </h2>
+              </div>
+
+              {stars.map((item) => (
+                <SignatureCard key={`${cat.id}-sig-${item.name}`} item={item} />
               ))}
-            </ul>
-          </section>
-        ))
+
+              {rest.length > 0 && (
+                <ul className="menu-sheet mx-4">
+                  {rest.map((item) => (
+                    <Row key={`${cat.id}-${item.name}`} item={item} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })
       )}
+
+      <WifiCard />
 
       {/* Footer: no ordering here, on purpose */}
       <div className="mx-4 mb-8 mt-7 rounded-xl2 border border-dashed border-line p-4 text-center">

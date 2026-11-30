@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import Header from '@/components/Header'
+import CafeHero from '@/components/CafeHero'
 import { useLang } from '@/lib/i18n'
 import { track, withTable } from '@/lib/analytics'
 import { unlockAudio } from '@/lib/sound'
@@ -17,28 +17,47 @@ type Card = {
   art: JSX.Element
 }
 
+/**
+ * Portrait artwork sized for the arch frame on each card. Both pieces use
+ * the cafe's own palette variables, so a re-brand recolours them for free.
+ */
 const WordArt = (
-  <svg viewBox="0 0 320 78" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="320" height="78" fill="rgb(var(--c-primary) / 0.12)" />
-    <circle cx="44" cy="58" r="13" fill="rgb(var(--c-accent) / 0.85)" />
-    <circle cx="276" cy="56" r="11" fill="rgb(var(--c-primary) / 0.35)" />
-    <rect x="104" y="14" width="112" height="46" rx="9" fill="rgb(var(--c-card))" stroke="rgb(var(--c-primary) / 0.5)" strokeWidth="2.5" />
-    <path d="M122 32h76M122 44h48" stroke="rgb(var(--c-primary))" strokeWidth="5" strokeLinecap="round" />
-    <path d="M86 24c-6 6-6 24 0 30M234 24c6 6 6 24 0 30" stroke="rgb(var(--c-primary) / 0.4)" strokeWidth="3" strokeLinecap="round" fill="none" />
+  <svg viewBox="0 0 80 108" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="80" height="108" fill="rgb(var(--c-primary) / 0.14)" />
+    <circle cx="40" cy="14" r="9" fill="rgb(var(--c-accent) / 0.5)" />
+    {/* a guest holding the phone to their forehead */}
+    <circle cx="36" cy="62" r="19" fill="rgb(var(--c-primary) / 0.32)" />
+    <path d="M17 108c0-12 8.5-20 19-20s19 8 19 20z" fill="rgb(var(--c-primary) / 0.32)" />
+    <rect x="22" y="22" width="28" height="18" rx="3.5" fill="rgb(var(--c-card))" stroke="rgb(var(--c-primary) / 0.75)" strokeWidth="2" />
+    <path d="M28 29h16M28 34h10" stroke="rgb(var(--c-primary))" strokeWidth="2.6" strokeLinecap="round" />
+    {/* little "they're acting it out" marks */}
+    <path d="M9 44c-4 4-4 14 0 18M66 48c4 4 4 12 0 16" stroke="rgb(var(--c-primary) / 0.45)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
   </svg>
 )
 
 const QuizArt = (
-  <svg viewBox="0 0 320 78" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="320" height="78" fill="rgb(var(--c-accent) / 0.16)" />
-    <path d="M0 62h320" stroke="rgb(var(--c-primary) / 0.25)" strokeWidth="3" />
-    <path d="M96 62V36l20-13 20 13v26z" fill="rgb(var(--c-card))" stroke="rgb(var(--c-primary) / 0.5)" strokeWidth="2.5" />
-    <path d="M150 62V28l26-17 26 17v34z" fill="rgb(var(--c-primary) / 0.18)" stroke="rgb(var(--c-primary) / 0.5)" strokeWidth="2.5" />
-    <path d="M214 62V40l16-10 16 10v22z" fill="rgb(var(--c-card))" stroke="rgb(var(--c-primary) / 0.5)" strokeWidth="2.5" />
-    <circle cx="176" cy="14" r="6" fill="rgb(var(--c-accent))" />
-    <path d="M176 40v9M176 54v.01" stroke="rgb(var(--c-primary))" strokeWidth="4" strokeLinecap="round" />
-    <path d="M40 66c10-5 18-5 28 0" stroke="rgb(var(--c-primary) / 0.3)" strokeWidth="3" strokeLinecap="round" fill="none" />
-    <path d="M254 66c10-5 18-5 28 0" stroke="rgb(var(--c-primary) / 0.3)" strokeWidth="3" strokeLinecap="round" fill="none" />
+  <svg viewBox="0 0 80 108" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="80" height="108" fill="rgb(var(--c-accent) / 0.16)" />
+    {/* a jharokha window with the question inside it */}
+    <path
+      d="M16 100V46c0-13 8-21 13-15 3.5 3.5 6-1 11-13 5 12 7.5 16.5 11 13 5-6 13 2 13 15v54z"
+      fill="rgb(var(--c-card))"
+      stroke="rgb(var(--c-primary) / 0.6)"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <text
+      x="40"
+      y="80"
+      textAnchor="middle"
+      fontSize="38"
+      fontWeight="700"
+      fontFamily="Fraunces, Georgia, serif"
+      fill="rgb(var(--c-primary))"
+    >
+      ?
+    </text>
+    <circle cx="40" cy="20" r="3.4" fill="rgb(var(--c-primary) / 0.5)" />
   </svg>
 )
 
@@ -98,9 +117,7 @@ export default function GamesTab({
 
   return (
     <div className="w-full">
-      <div className="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-md">
-        <Header table={table} />
-      </div>
+      <CafeHero table={table} />
 
       {/* On a short landscape screen the intro costs more than it says, so the
           subtitle goes and the banners shrink — the three cards stay reachable. */}
@@ -118,26 +135,27 @@ export default function GamesTab({
               <button
                 type="button"
                 onClick={() => open(c.id)}
-                className="card-surface focus-ring block w-full overflow-hidden text-left transition-transform duration-150 active:scale-[0.985]"
+                className="card-surface focus-ring flex w-full items-stretch gap-3.5 overflow-hidden p-3 text-left transition-transform duration-150 active:scale-[0.985]"
               >
-                <span className="block h-[78px] w-full overflow-hidden [@media(max-height:460px)]:h-[48px]">
+                <span className="arch block h-[104px] w-[78px] shrink-0 overflow-hidden [@media(max-height:460px)]:h-[72px] [@media(max-height:460px)]:w-[56px]">
                   {c.art}
                 </span>
-                <span className="flex items-end gap-3 p-3.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-[18px] font-bold leading-tight">
-                      {c.name}
-                    </span>
-                    <span className="mt-1 block text-[13px] leading-snug text-muted">{c.blurb}</span>
-                    <span className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-muted">
-                      <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-                        <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                      </svg>
-                      {c.minutes}
-                    </span>
+
+                <span className="flex min-w-0 flex-1 flex-col justify-center">
+                  <span className="block font-display text-[18px] font-bold leading-tight">
+                    {c.name}
                   </span>
-                  <span className="btn-primary shrink-0 px-5 py-2.5 text-[14.5px]">{t('play')}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-muted">{c.blurb}</span>
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-muted">
+                    <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+                      <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                    {c.minutes}
+                  </span>
+                  <span className="btn-primary mt-2.5 self-start px-5 py-2 text-[14px]">
+                    {t('play')}
+                  </span>
                 </span>
               </button>
             </li>

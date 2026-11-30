@@ -38,6 +38,14 @@ const dict = {
   go: { en: 'Go!', hi: 'चलो!' },
   minutes_short: { en: 'min', hi: 'मिनट' },
   rotate_hint: { en: 'Rotate your phone sideways', hi: 'फ़ोन को साइड में घुमाएँ' },
+  greet_morning: { en: 'Good morning', hi: 'सुप्रभात' },
+  greet_afternoon: { en: 'Good afternoon', hi: 'नमस्कार' },
+  greet_evening: { en: 'Good evening', hi: 'शुभ संध्या' },
+  greet_night: { en: 'Good evening', hi: 'शुभ रात्रि' },
+  welcome_to: { en: 'Welcome to', hi: 'आपका स्वागत है' },
+  seated_at: { en: 'You are seated at', hi: 'आपकी टेबल' },
+  signature: { en: 'Signature', hi: 'ख़ास' },
+  tap_to_skip: { en: 'Tap to continue', hi: 'जारी रखने के लिए टैप करें' },
 } as const
 
 export type StringKey = keyof typeof dict

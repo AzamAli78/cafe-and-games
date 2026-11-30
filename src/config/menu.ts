@@ -22,6 +22,12 @@ export type MenuItem = {
   available?: boolean
   /** Optional thumbnail, path inside /public (e.g. '/menu/latte.jpg'). 1:1 crops look best. */
   image?: string
+  /**
+   * Lifts the dish out of the ruled list into a large arch-framed card.
+   * Use it for one or two dishes a section at most — the whole point is
+   * that the eye lands somewhere, and three stars means no stars.
+   */
+  signature?: boolean
 }
 
 export type MenuCategory = {
@@ -45,6 +51,7 @@ export const menu: MenuCategory[] = [
       },
       {
         name: 'Cappuccino',
+        signature: true,
         price: 150,
         description: 'Double shot under a thick cocoa-dusted cap.',
         veg: true,
@@ -254,6 +261,7 @@ export const menu: MenuCategory[] = [
     items: [
       {
         name: 'Hot Chocolate Brownie',
+        signature: true,
         price: 190,
         description: 'Warm brownie, vanilla scoop, chocolate sauce.',
         veg: true,
@@ -301,6 +309,7 @@ export const menu: MenuCategory[] = [
       },
       {
         name: 'Dal Baati Churma',
+        signature: true,
         price: 300,
         description: 'Three baatis, panchmel dal, ghee-soaked churma.',
         veg: true,

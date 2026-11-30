@@ -51,12 +51,25 @@ export default {
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
+        'arrival-out': {
+          from: { opacity: '1', transform: 'scale(1)' },
+          to: { opacity: '0', transform: 'scale(1.06)' },
+        },
+        rise: {
+          from: { opacity: '0', transform: 'translateY(14px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.32s cubic-bezier(0.22,1,0.36,1) both',
         'pop-in': 'pop-in 0.38s cubic-bezier(0.22,1,0.36,1) both',
         'slide-in': 'slide-in 0.26s cubic-bezier(0.22,1,0.36,1) both',
         'count-pulse': 'count-pulse 1s ease-out both',
+        'arrival-out': 'arrival-out 0.5s cubic-bezier(0.4,0,1,1) both',
+        'rise-1': 'rise 0.5s cubic-bezier(0.22,1,0.36,1) 0.05s both',
+        'rise-2': 'rise 0.5s cubic-bezier(0.22,1,0.36,1) 0.18s both',
+        'rise-3': 'rise 0.5s cubic-bezier(0.22,1,0.36,1) 0.31s both',
+        'rise-4': 'rise 0.5s cubic-bezier(0.22,1,0.36,1) 0.44s both',
       },
     },
   },
